@@ -1,8 +1,7 @@
 /*
-	graph
-	This problem requires you to implement a basic graph functio
+    graph
+    This problem requires you to implement a basic graph functio
 */
-// I AM NOT DONE
 
 use std::collections::{HashMap, HashSet};
 use std::fmt;
@@ -29,7 +28,7 @@ impl Graph for UndirectedGraph {
         &self.adjacency_table
     }
     fn add_edge(&mut self, edge: (&str, &str, i32)) {
-        //TODO
+        add_undirected_edge(self, edge);
     }
 }
 pub trait Graph {
@@ -37,11 +36,15 @@ pub trait Graph {
     fn adjacency_table_mutable(&mut self) -> &mut HashMap<String, Vec<(String, i32)>>;
     fn adjacency_table(&self) -> &HashMap<String, Vec<(String, i32)>>;
     fn add_node(&mut self, node: &str) -> bool {
-        //TODO
-		true
+        if self.contains(node) {
+            return false;
+        }
+        self.adjacency_table_mutable()
+            .insert(node.to_string(), Vec::new());
+        true
     }
     fn add_edge(&mut self, edge: (&str, &str, i32)) {
-        //TODO
+        add_undirected_edge(self, edge);
     }
     fn contains(&self, node: &str) -> bool {
         self.adjacency_table().get(node).is_some()
@@ -59,6 +62,24 @@ pub trait Graph {
         edges
     }
 }
+
+fn add_undirected_edge<G: Graph + ?Sized>(graph: &mut G, edge: (&str, &str, i32)) {
+    let (from, to, weight) = edge;
+    graph.add_node(from);
+    graph.add_node(to);
+
+    graph
+        .adjacency_table_mutable()
+        .entry(from.to_string())
+        .or_default()
+        .push((to.to_string(), weight));
+    graph
+        .adjacency_table_mutable()
+        .entry(to.to_string())
+        .or_default()
+        .push((from.to_string(), weight));
+}
+
 #[cfg(test)]
 mod test_undirected_graph {
     use super::Graph;

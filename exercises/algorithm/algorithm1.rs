@@ -2,8 +2,6 @@
 	single linked list merge
 	This problem requires you to merge two ordered singly linked lists into one ordered singly linked list
 */
-// I AM NOT DONE
-
 use std::fmt::{self, Display, Formatter};
 use std::ptr::NonNull;
 use std::vec::*;
@@ -69,15 +67,44 @@ impl<T> LinkedList<T> {
             },
         }
     }
-	pub fn merge(list_a:LinkedList<T>,list_b:LinkedList<T>) -> Self
-	{
-		//TODO
-		Self {
-            length: 0,
-            start: None,
-            end: None,
+    pub fn merge(mut list_a: LinkedList<T>, mut list_b: LinkedList<T>) -> Self
+    where
+        T: Ord,
+    {
+        let mut merged = LinkedList::new();
+
+        while list_a.start.is_some() || list_b.start.is_some() {
+            let take_a = match (list_a.start, list_b.start) {
+                (Some(a), Some(b)) => unsafe { (*a.as_ptr()).val <= (*b.as_ptr()).val },
+                (Some(_), None) => true,
+                (None, Some(_)) => false,
+                (None, None) => break,
+            };
+
+            let node = if take_a {
+                let node = list_a.start.unwrap();
+                list_a.start = unsafe { (*node.as_ptr()).next };
+                node
+            } else {
+                let node = list_b.start.unwrap();
+                list_b.start = unsafe { (*node.as_ptr()).next };
+                node
+            };
+
+            unsafe {
+                (*node.as_ptr()).next = None;
+            }
+
+            match merged.end {
+                Some(end) => unsafe { (*end.as_ptr()).next = Some(node) },
+                None => merged.start = Some(node),
+            }
+            merged.end = Some(node);
+            merged.length += 1;
         }
-	}
+
+        merged
+    }
 }
 
 impl<T> Display for LinkedList<T>
